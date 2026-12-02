@@ -1,0 +1,16 @@
+✔ fragmentos, CRLF e varias mensagens no mesmo bloco (1.181143ms)
+✔ linha excessiva e descartada ate a quebra e leitor se recupera (0.143589ms)
+✔ mensagens invalidas nao sao estados (0.271685ms)
+✔ somente estado recebido renova validade inclusive com LED parado (1.398694ms)
+✔ demo ciclo completo, parada, retomada e confirmacao do periodo (0.419795ms)
+✔ demo rejeita comandos sem modificar o periodo (0.173009ms)
+✔ serial entrega linhas completas, serializa comandos e libera locks ao fechar (6.509402ms)
+✔ remocao USB encerra leitura e permite limpar recursos sem deadlock (3.427339ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 112.76589

@@ -1,0 +1,20 @@
+✔ desafio: botões lento e rapido existem, começam desabilitados e estão associados a T:2000 e T:200 (0.64317ms)
+✔ desafio: lento e rapido entram na mesma regra de habilitação dos demais controles (dados válidos) (0.194584ms)
+✔ desafio: T:2000 e T:200 são aceitos e confirmados; a frequência vem do período CONFIRMADO (1.583792ms)
+✔ desafio: pedido sem confirmação não altera o período exibido (solicitado ≠ confirmado) (0.199658ms)
+✔ fragmentos, CRLF e varias mensagens no mesmo bloco (1.435836ms)
+✔ linha excessiva e descartada ate a quebra e leitor se recupera (0.168417ms)
+✔ mensagens invalidas nao sao estados (0.386649ms)
+✔ somente estado recebido renova validade inclusive com LED parado (1.693908ms)
+✔ demo ciclo completo, parada, retomada e confirmacao do periodo (0.572978ms)
+✔ demo rejeita comandos sem modificar o periodo (0.214476ms)
+✔ serial entrega linhas completas, serializa comandos e libera locks ao fechar (10.786191ms)
+✔ remocao USB encerra leitura e permite limpar recursos sem deadlock (5.79271ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 12
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 185.55127

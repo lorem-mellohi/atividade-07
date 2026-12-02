@@ -1,0 +1,48 @@
+diff -ru Projeto_Web/index.html Projeto_Web_Desafio/index.html
+--- Projeto_Web/index.html
++++ Projeto_Web_Desafio/index.html
+@@ -24,6 +24,7 @@
+       <div class="escala"><span>100 ms / 10 Hz</span><span>2000 ms / 0,5 Hz</span></div>
+       <button id="aplicar" disabled>APLICAR PERÍODO</button>
+       <div class="acoes"><button id="iniciar" class="green" disabled>INICIAR PISCA</button><button id="parar" class="red" disabled>PARAR E APAGAR</button></div>
++      <div class="acoes"><button id="lento" disabled>PERÍODO LENTO · T:2000</button><button id="rapido" disabled>PERÍODO RÁPIDO · T:200</button></div>
+       <button id="falha" disabled>SIMULAR PERDA DE DADOS</button>
+       <p id="mensagem" role="status">A placa começa piscando após a gravação, mesmo sem o navegador.</p>
+     </section>
+diff -ru Projeto_Web/src/main.js Projeto_Web_Desafio/src/main.js
+--- Projeto_Web/src/main.js
++++ Projeto_Web_Desafio/src/main.js
+@@ -5,7 +5,7 @@
+ 
+ const ui = Object.fromEntries(['conectar', 'demo', 'iniciar', 'parar', 'aplicar', 'intervalo',
+   'intervaloValor', 'fonte', 'conexao', 'estado', 'modo', 'confirmado', 'frequencia',
+-  'idade', 'mensagem', 'log', 'falha', 'ledIndicador', 'avisoFonte'].map(id => [id, document.getElementById(id)]));
++  'idade', 'mensagem', 'log', 'falha', 'ledIndicador', 'avisoFonte', 'lento', 'rapido'].map(id => [id, document.getElementById(id)]));
+ let model;
+ try { model = createBoard(document.getElementById('renderCanvas')); }
+ catch { ui.mensagem.textContent = 'WebGL indisponível. O painel textual permanece disponível.'; }
+@@ -41,7 +41,7 @@
+   ui.confirmado.textContent = fresh && state.period !== null ? `${state.period} ms` : '—';
+   ui.frequencia.textContent = fresh && state.period !== null ? `${(1000 / state.period).toFixed(2).replace('.', ',')} Hz` : '—';
+   ui.idade.textContent = state.lastState === null ? '—' : `${((now - state.lastState) / 1000).toFixed(1)} s${fresh ? '' : ' · vencido'}`;
+-  for (const id of ['iniciar', 'parar', 'intervalo', 'aplicar']) ui[id].disabled = busy || !active || !fresh;
++  for (const id of ['iniciar', 'parar', 'intervalo', 'aplicar', 'lento', 'rapido']) ui[id].disabled = busy || !active || !fresh;
+   ui.conectar.disabled = busy; ui.demo.disabled = busy;
+   ui.conectar.textContent = busy ? 'AGUARDE…' : source === 'usb' ? 'DESCONECTAR USB' : 'CONECTAR ESP32';
+   ui.demo.textContent = source === 'demo' ? 'ENCERRAR DEMO' : 'INICIAR DEMO';
+@@ -120,6 +120,9 @@
+ ui.demo.addEventListener('click', toggleDemo);
+ ui.iniciar.addEventListener('click', () => send('B'));
+ ui.parar.addEventListener('click', () => send('P'));
++// Desafio: períodos pré-definidos. O envio só ocorre com dados válidos (send() já verifica isFresh).
++ui.lento.addEventListener('click', () => send('T:2000'));
++ui.rapido.addEventListener('click', () => send('T:200'));
+ ui.aplicar.addEventListener('click', () => send(`T:${ui.intervalo.value}`));
+ ui.intervalo.addEventListener('input', () => { ui.intervaloValor.textContent = `${ui.intervalo.value} ms`; });
+ ui.falha.addEventListener('click', () => {
+diff -ru Projeto_Web/src/style.css Projeto_Web_Desafio/src/style.css
+--- Projeto_Web/src/style.css
++++ Projeto_Web_Desafio/src/style.css
+@@ -1 +1,2 @@
+ :root{font-family:Segoe UI,Arial,sans-serif;color:#e6eff7;background:#0a111b;font-synthesis:none}*{box-sizing:border-box}body{margin:0}header{max-width:1440px;margin:auto;padding:30px 36px 24px;display:flex;align-items:center;justify-content:space-between;gap:20px}.eyebrow{font-size:11px;letter-spacing:2px;color:#6cdac7;font-weight:700}h1{font-size:clamp(24px,3vw,38px);margin:7px 0 8px;font-weight:650;letter-spacing:-1px}header p{color:#9fb0c3;margin:0;line-height:1.5}.chip{font-size:11px;border:1px solid #344454;border-radius:30px;padding:11px 17px;white-space:nowrap}main{max-width:1440px;margin:auto;padding:0 36px;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(340px,1fr);gap:20px}.visual,.painel,.protocolo{background:#101c2b;border:1px solid #27384b;border-radius:16px}.visual{display:flex;flex-direction:column;min-height:560px;overflow:hidden}.visual-top{padding:20px;display:flex;align-items:center;justify-content:space-between;font-size:12px;gap:12px;color:#a3b8ca}.badge{border:1px solid #4a667f;border-radius:6px;padding:8px 10px;color:#c1d2e0;font-weight:700}.badge.demo{color:#f1c15a;border-color:#7f6538}.badge.usb{color:#6ce2b3;border-color:#36795c}canvas{display:block;width:100%;flex:1;min-height:340px;touch-action:none;outline:none}.visual-bottom{padding:16px 20px;display:flex;justify-content:space-between;gap:12px;font-size:11px;color:#9cafc3;align-items:center}.visual-bottom strong{display:block;color:#e6eff7;font-size:18px;margin-top:5px}#ledIndicador{display:inline-block;width:9px;height:9px;border-radius:50%;background:#64748b;margin-right:8px}#ledIndicador.on{background:#5dffa9;box-shadow:0 0 18px #5dffa9}.caption{padding:0 20px 18px;margin:0;color:#869aaf;font-size:11px;line-height:1.5}.painel{padding:24px}h2{font-size:17px;margin:0 0 18px;font-weight:650}.fontes,.acoes{display:grid;grid-template-columns:1fr 1fr;gap:9px}button{border:1px solid #385069;border-radius:7px;background:#172a3e;color:#deebf7;font-size:12px;font-weight:700;min-height:42px;padding:10px;cursor:pointer}button:hover:enabled{filter:brightness(1.2)}button:focus-visible{outline:2px solid #fff;outline-offset:3px}button:disabled{opacity:.35;cursor:not-allowed}.primary{background:#61d6c0;color:#08251e;border-color:#61d6c0}.green{color:#92e3b5}.red{color:#ffb3aa}.nota{font-size:11px;line-height:1.6;color:#9eafc2;margin:12px 0 16px}dl{margin:0 0 20px}dl>div{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid #24364a;font-size:12px}dt{color:#9fb0c3}dd{margin:0;text-align:right;font-weight:650}label{display:flex;justify-content:space-between;font-size:13px}output{color:#6cdfc9;font-weight:700}input[type=range]{width:100%;accent-color:#61d6c0;margin:14px 0 7px}.escala{display:flex;justify-content:space-between;color:#8d9fb3;font-size:10px;margin-bottom:12px}#aplicar,#falha{width:100%;margin-bottom:10px}#falha{margin-top:10px;font-size:11px}#mensagem{min-height:36px;color:#e3c576;font-size:12px;line-height:1.5;margin:6px 0 0}.protocolo{grid-column:1/-1;padding:20px 24px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:16px}.protocolo h2{margin:0 0 7px}.protocolo p{font-size:12px;color:#9fb0c3;margin:0}.protocolo code{font-size:11px;color:#6cdfc9}details{flex-basis:100%;font-size:12px;color:#9fb0c3}summary{cursor:pointer}pre{max-height:180px;overflow:auto;white-space:pre-wrap;font:11px/1.5 Consolas,monospace}footer{max-width:1440px;margin:auto;padding:18px 36px 25px;color:#8398ad;font-size:11px}@media(max-width:850px){header{padding:22px 18px}header .chip{display:none}main{padding:0 18px;grid-template-columns:1fr}.visual{min-height:440px}.painel{padding:20px}.visual-bottom{flex-wrap:wrap}.protocolo{padding:20px}footer{padding:18px}}
++.acoes+.acoes{margin-top:9px}
